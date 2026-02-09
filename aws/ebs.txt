@@ -1,0 +1,68 @@
+############################## add a new EBS  to ec2
+sudo file -s /dev/xvdbb
+    output: /dev/xvdbb: data
+    mean no data
+sudo lsblk -f
+sudo mkfs -t xfs /dev/xvdbb #this will format hdd
+if error then
+sudo yum install xfsprogs
+
+sudo mkdir /data
+sudo mount /dev/xvdbb /data
+sudo cp /etc/fstab /etc/fstab.orig
+sudo blkid
+/dev/xvdbb: UUID="049f53bf-b141-46e3-8b32-01e32b4f10c8" BLOCK_SIZE="512" TYPE="xfs"
+sudo vim /etc/fstab
+    UUID=049f53bf-b141-46e3-8b32-01e32b4f10c8  /data  xfs  defaults,nofail  0  2
+
+########################### Resize existing EBS
+if your EBS does not have partition
+sudo xfs_growfs /data
+
+if you have partition
+lsblk
+
+NAME      MAJ:MIN   RM SIZE RO TYPE MOUNTPOINTS
+xvda      202:0      0  10G  0 disk
+├─xvda1   202:1      0   8G  0 part /
+├─xvda127 259:0      0   1M  0 part
+└─xvda128 259:1      0  10M  0 part
+sudo growpart /dev/xvda 1
+if file system is xfs
+sudo xfs_growfs /
+
+if file system is ex4
+sudo resize2fs /dev/xvda1
+
+
+
+
+
+########################## add a existing EBS to ec2 to recover password or reuse
+
+sudo file -s /dev/xvdbc
+ output: /dev/xvdbc: DOS/MBR boot sector, extended partition table (last)
+        this mean this drive have files
+
+sudo mkdir data2
+
+#if you want to use this EBS temporary then use bellow command.
+sudo mount -t xfs -o nouuid /dev/xvdbc1 /data2 
+
+#If you want to use this EBS permanently then follow the bellow process. 
+sudo xfs_admin -U generate /dev/xvdbc1
+    output:
+        Clearing log and setting UUID
+        writing all SBs
+        new UUID = 349636a1-4142-4a1b-ad4a-638721bfa4e4
+
+sudo mount /dev/xvdbc1 /data2
+sudo vi /etc/fstab
+add: UUID=349636a1-4142-4a1b-ad4a-638721bfa4e4  /data2  xfs  defaults,nofail  0  2
+#to check its working or not
+sudo umount  /data2
+sudo mount  /data2
+
+
+
+    
