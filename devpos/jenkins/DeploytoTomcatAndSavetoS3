@@ -1,0 +1,35 @@
+pipeline {
+    agent any 
+    stages {
+        stage ('Checkout') {
+            steps {
+                git 'https://github.com/ReyazShaik/java-project-maven-new.git'
+            }
+        }
+        stage ('Build') {
+            steps {
+                sh 'mvn compile'
+            }
+        }
+        stage ('Test') {
+            steps {
+                sh 'mvn test'
+            }
+        }
+        stage ('Artifacts') {
+            steps {
+                sh ' mvn clean package'
+            }
+        }
+        stage ('Save Artifacts to s3') {
+            steps {
+                s3Upload consoleLogLevel: 'INFO', dontSetBuildResultOnFailure: false, dontWaitForConcurrentBuildCompletion: false, entries: [[bucket: 'lovelu-app/', excludedFile: '', flatten: false, gzipFiles: false, keepForever: false, managedArtifacts: false, noUploadOnFailure: false, selectedRegion: 'us-east-2', showDirectlyInBrowser: false, sourceFile: '**/*.war', storageClass: 'STANDARD', uploadFromSlave: false, useServerSideEncryption: false]], pluginFailureResultConstraint: 'FAILURE', profileName: 's3creds', userMetadata: []
+            }
+        }
+        stage ('Deploy') {
+            steps {
+                deploy adapters: [tomcat9(alternativeDeploymentContext: '', credentialsId: 'def25ab6-664d-4e37-94ed-bac0a686bbe4', path: '', url: 'http://13.58.126.139:8080/')], contextPath: 'myweb', war: '**/*.war'
+            }
+        }
+    }
+}
